@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Rose in Code</title>
+<script>
+// Customize this block. Use six-digit hex colors and a positive speed multiplier.
+const settings = {
+  recipient: "You",
+  note: "A little piece of my heart, written in JavaScript.",
+  message: "لو كانت المشاعر تُكتب بالأكواد، لكتبتك في كل سطر. 🌹",
+  red: "#ff183e",
+  green: "#49df99",
+  speed: 1
+};
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:black;color:#f7f5f7;font:14px 'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+main{max-width:1440px;margin:auto;min-height:100svh;padding:clamp(22px,4.6vh,56px) 6vw;display:flex;flex-direction:column;animation:enter .8s both}
+@keyframes enter{from{opacity:0}}
+header,h1,button,.bar,.controls{display:flex;align-items:center}
+header{justify-content:space-between}
+h1{font-size:clamp(16px,1.48vw,22px);letter-spacing:-.055em;gap:13px;margin:0;font-weight:600}
+h1 svg{width:26px;fill:var(--red);filter:drop-shadow(0 0 8px #ff15384d)}
+button{cursor:pointer;color:#dddce2;background:none;font:inherit;justify-content:center;border:0;padding:0}
+#restart{gap:9px;border:1px solid #303035;border-radius:30px;padding:10px 17px;font-size:13px}
+button:hover{color:white;border-color:#777!important}
+:focus-visible{outline:2px solid white;outline-offset:4px}
+.stage{display:grid;grid-template-columns:47% 51%;justify-content:space-between;align-items:center;flex:1;margin:0 2%}
+.editor{background:#0a0a0d;border:1px solid #28282d;border-radius:16px;overflow:hidden}
+.bar{height:52px;justify-content:center;position:relative;border-bottom:1px solid #212125;background:#101013;color:#cccbd2;gap:9px;font-size:13px}
+.dots{position:absolute;left:20px;background:#ff605b;box-shadow:18px 0 #ffbd44,36px 0 #00ca4e;width:10px;height:10px;border-radius:50%}
+.js{background:#e4cc66;color:#121214;font:bold 10px Arial;padding:4px 1px 0 3px;border-radius:2px}
+#code{height:calc(13 * 1.78em + 40px);padding:20px 0;font-size:clamp(13px,1.13vw,17px);line-height:1.78;color:#d6d9e1;overflow:hidden}
+.row{white-space:pre;display:flex}
+.row:before{content:attr(data-n);width:3.3em;text-align:right;padding-right:1.6em;color:#62626e;flex:none;font-size:.88em;line-height:2.023}
+.active{background:#ffffff06}
+.active:before{color:#aaaab8}
+.active span:last-child:after{content:'';display:inline-block;height:1.13em;width:2px;background:var(--red);vertical-align:-.18em;animation:blink 1s steps(2,end) infinite}
+@keyframes blink{50%{opacity:.25}}
+.kw{color:#ce94ff}.fn{color:#80bdff}.str{color:#99e4b1}.num{color:#ffb879}.comment{color:#808390;font-style:italic}.obj{color:#ff7187}
+.controls{border-top:1px solid #212125;padding:10px 20px;gap:14px;font-size:12px;color:#aaaab6;height:54px}
+#toggle{width:22px;height:32px}
+input{min-width:0;flex:1;appearance:none;background:transparent;height:30px;cursor:pointer;margin:0}
+input::-webkit-slider-runnable-track{height:3px;border-radius:5px;background:linear-gradient(to right,var(--red) var(--value),#303036 var(--value))}
+input::-webkit-slider-thumb{appearance:none;width:10px;height:10px;margin-top:-3.5px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+input::-moz-range-progress{background:var(--red)}input::-moz-range-track{background:#303036}input::-moz-range-thumb{background:var(--red);border:0}
+.art{width:100%;height:clamp(460px,69svh,760px);overflow:visible;display:block}
+#dust{fill:var(--red)}
+#dust>*{animation:float 5s ease-in-out infinite alternate}
+@keyframes float{to{transform:translate(3px,-13px);opacity:.2}}
+footer{text-align:center;min-height:100px;overflow-wrap:anywhere}
+p{margin:0}
+#quote{font:italic clamp(25px,2.6vw,42px)/1.25 Georgia,serif;letter-spacing:-.025em}
+#personal{margin:16px auto 0;line-height:1.6;color:#b6afb6;font-size:clamp(12px,1vw,15px);max-width:64ch}
+#who{color:color-mix(in srgb,var(--red),white 34%)}
+@media(max-width:1000px){main{padding-inline:4vw}.stage{margin:0;grid-template-columns:50% 50%}.row:before{width:2.4em;padding-right:1em}#code{font-size:1.42vw}}
+@media(max-width:820px) and (orientation:portrait), (max-width:680px){
+main{padding:20px 5vw 16px}#restart{font-size:12px;padding:8px 12px}h1{gap:9px}h1 svg{width:21px}
+.stage{display:flex;flex-direction:column-reverse;justify-content:center;margin-bottom:18px}
+.art{height:clamp(245px,43svh,490px);width:100%}
+.editor{width:100%;max-width:460px;border-radius:12px}
+.bar{height:34px;font-size:11px}.js{font-size:8px}.dots{width:8px;height:8px;left:14px;box-shadow:14px 0 #ffbd44,28px 0 #00ca4e}
+#code{height:calc(7 * 1.78em + 16px);padding:8px 0;font-size:clamp(10px,3.19vw,14px)}
+.controls{height:38px;padding:4px 14px;font-size:11px;gap:10px}
+footer{min-height:105px}#quote{font-size:clamp(21px,5.7vw,27px);text-wrap:balance}#personal{margin-top:9px;text-wrap:balance}
+}
+@media(max-height:700px) and (orientation:portrait){
+ main{padding-block:12px}.art{height:38svh;min-height:212px}#code{height:calc(5 * 1.78em + 16px)}footer{min-height:85px}.stage{margin-bottom:10px}
+}
+@media(max-height:540px) and (orientation:landscape) and (min-width:681px){
+ main{padding-block:10px}.bar,.controls{height:32px}#code{padding:5px 0;height:calc(8 * 1.78em + 10px);font-size:min(1.45vw,13px)}
+ .art{height:65svh}.stage{margin-block:8px}#quote{font-size:21px}#personal{margin-top:5px}footer{min-height:52px}
+}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg viewBox="0 0 13 11" aria-hidden="true"><path d="M1 1H2V0H5V1H6V2H7V1H8V0H11V1H12V2H13V5H12V6H11V7H10V8H9V9H8V10H7V11H6V10H5V9H4V8H3V7H2V6H1V5H0V2H1Z"/></svg>A Rose in Code</h1>
+<button id="restart"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Replay</button>
+</header>
+<div class="stage">
+<section class="editor" aria-label="Code animation">
+<div class="bar"><i class="dots"></i><b class="js">JS</b>rose.js</div>
+<div id="code" aria-hidden="true"></div>
+<div class="controls">
+<button id="toggle" aria-label="Pause"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path id="icon"/></svg></button>
+<span id="now"></span><input aria-label="Animation position" type="range" min="0" max="18000" step="10" value="0"><span id="end"></span>
+</div>
+</section>
+<svg class="art" viewBox="0 0 500 560" role="img" aria-label="A luminous crimson rose with two green leaves">
+<defs>
+<radialGradient id="halo"><stop stop-color="var(--red)" stop-opacity=".26"/><stop offset="1" stop-color="var(--red)" stop-opacity="0"/></radialGradient>
+<linearGradient id="silk" x2=".25" y2="1"><stop stop-color="var(--red)"/><stop offset=".32" stop-color="var(--red)" stop-opacity=".48"/><stop offset="1" stop-color="var(--red)" stop-opacity=".06"/></linearGradient>
+<linearGradient id="jade" x2=".5" y2="1"><stop stop-color="var(--green)" stop-opacity=".45"/><stop offset="1" stop-color="var(--green)" stop-opacity=".03"/></linearGradient>
+<filter id="light" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<ellipse id="aura" cx="264" cy="162" rx="278" ry="245" fill="url(#halo)"/>
+<g id="dust"></g>
+<use href="#rose" filter="url(#light)" id="shine"/>
+<g id="rose" stroke-linejoin="round" stroke-linecap="round"></g>
+</svg>
+</div>
+<footer aria-live="polite"><p id="quote"></p><p id="personal"><span id="who"></span><span id="note"></span></p></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+for(const key of ['red','green']) document.documentElement.style.setProperty('--'+key,settings[key]);
+const node=(tag,attrs,parent)=>{
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const k in attrs) el.setAttribute(k,attrs[k]);
+ parent.append(el);return el;
+};
+let seed=42;
+function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+for(let i=0;i<92;i++){
+ const x=rand()*500,y=20+rand()*490;
+ const a=i%13?node('circle',{cx:x,cy:y,r:.35+rand()*1.55},$('#dust')):
+ node('path',{d:'M'+x+' '+y+'q4 0 4 -6q0 6 4 6q-4 0 -4 6q0 -6 -4 -6',fill:'#ff8893'},$('#dust'));
+ a.style.animationDelay=-rand()*6+'s';a.setAttribute('opacity',rand()*.76+.24)
+}
+const strokes=[],red='var(--red)',green='var(--green)';
+function line(parent,d,start,duration,color=green,width=1.4,opacity=1,fill='none'){
+ const path=node('path',{d,stroke:color,'stroke-width':width,fill,pathLength:1,'stroke-dasharray':'1 1'},parent);
+ strokes.push({path,start,duration,opacity,fill,last:-1});return path;
+}
+const rose=$('#rose');
+line(rose,'M213 527C201 456 278 365 248 234',1.8,2.55,green,3);
+line(rose,'M213 527C216 440 284 367 253 236',2,2.4,green,1,.76);
+line(rose,'M240 403Q247 387 258 383Q249 382 247 377M258 313Q260 295 269 294L258 295',3.8,.7);
+function leaf(transform,t){
+ const g=node('g',{transform},rose);
+ line(g,'M0 0Q40 -45 145 -65',t,1.2,green,2);
+ const outline=line(g,'M26 -25Q34 -61 62 -70L58 -65Q82 -81 97 -76L94 -73Q112 -79 145 -65Q130 -58 123 -43L124 -48Q107 -20 90 -19L94 -23Q64 -5 26 -25Z',t+.18,1.48,green,1.6,1,'url(#jade)');
+ const clip=node('clipPath',{id:'leaf'+seed},g);
+ node('path',{d:outline.getAttribute('d')},clip);
+ const veins=node('g',{'clip-path':'url(#'+clip.id+')'},g);
+ for(let j=0;j<13;j++){
+  let u=j/13,x=34+u*102,y=-25-u*58+u*u*18,h=Math.sin((u+.12)*2.8);
+  line(veins,`M${x} ${y}q${8*h} ${-22*h} ${24*h} ${-30*h} M${x} ${y}q${13*h} ${8*h} ${32*h} ${9*h}`,t+.6+u*.8,.5,green,j%3?.65:1,j%3?.45:.86)
+ }
+}
+leaf('translate(233 417) scale(-1.13 1.1) rotate(5)',4.05);
+leaf('translate(249 367) rotate(-8) scale(1.12 1.12)',4.9);
+const bloom=node('g',{transform:'rotate(10 250 245)'},rose);
+for(const d of ['M250 257Q230 222 161 232Q207 204 250 243','M250 255Q277 211 339 211Q284 226 250 255','M250 262Q225 251 219 215Q246 234 258 215Q269 237 250 262']){
+ line(bloom,d,6.35,1,green,1.6,1,'url(#jade)')
+}
+// Each petal has a rolled upper edge and a curved base.
+const petals=[
+'M133 148C122 104 148 51 190 56C230 8 253 51 295 40C338 28 376 72 368 127L248 223Z',
+'M147 127C135 73 208 73 237 57C289 35 347 73 346 112Q289 180 147 127Z',
+'M178 120C161 66 239 58 274 73C317 92 298 108 253 126Z',
+'M203 116C192 79 265 65 284 94C294 117 261 128 219 120Z',
+'M221 104C220 86 259 82 266 97C270 108 241 112 236 100Q238 93 253 98Q240 98 248 102Q272 99 259 116L208 136Z',
+'M306 81C355 101 313 130 254 150L211 132C243 109 306 120 306 81Z',
+'M155 87C184 126 290 107 305 168L239 206C213 163 146 166 155 87Z',
+'M336 127C360 91 393 98 406 124C390 124 381 165 361 183Q284 235 220 197C240 142 312 144 336 127Z',
+'M237 222C187 219 128 211 105 162Q96 142 78 139C94 117 120 105 147 116C188 134 235 150 260 196Z',
+'M130 172C168 189 205 153 245 165C295 181 314 216 352 191C330 236 271 254 221 239Q153 221 130 172Z',
+'M184 220C228 230 249 181 298 172C344 164 362 177 390 151C371 222 304 244 253 245Q211 244 184 220Z'
+];
+petals.forEach((d,i)=>{
+ const g=node('g',{},bloom),t=7+i*.48;
+ const base=node('path',{d,fill:'#070002'},g);
+ strokes.push({path:base,start:t,duration:.7,opacity:1,last:-1});
+ line(g,d,t,1.07,red,2.25,1,'url(#silk)');
+});
+const details=[
+'M91 137Q116 116 148 131T222 167','M160 190Q179 200 196 208','M175 136Q211 146 247 179',
+'M176 108C198 122 247 122 272 143','M179 90Q190 74 220 73','M216 89Q233 75 261 83',
+'M321 98Q317 123 266 135','M300 153C338 142 352 98 392 120','M363 131Q337 158 314 162',
+'M211 226C260 220 266 182 317 179Q356 177 376 166','M244 233Q308 230 353 196','M285 229Q332 218 361 190',
+'M154 180C189 181 211 159 251 174','M198 59Q223 37 257 50'
+];
+details.forEach((d,i)=>line(bloom,d,12.3+i*.13,.8,'#ff8996',1.15,.88));
+const script=[
+ [.85,1.75,'const rose = new Rose();'],
+ [1.8,3.1,'// Start with a stem'],
+ [3.1,4.12,'rose.growStem(280);'],
+ [4.15,5.15,'rose.addLeaf("left");'],
+ [5.15,6.3,'rose.addLeaf("right");'],
+ [6.4,6.5,''],
+ [6.6,8,'// One petal at a time'],
+ [8,9.9,'for (let i = 0; i < 11; i++) {'],
+ [10,11.95,'  rose.addPetal(i, "'+settings.red+'");'],
+ [12,12.15,'}'],
+ [12.3,14.35,'rose.drawDetails();'],
+ [14.45,15.65,'rose.glow();'],
+ [15.75,16.55,'// For you ♥']
+];
+const rows=script.map(([start,finish,source],i)=>{
+ const div=document.createElement('div');div.className='row';div.dataset.n=i+1;
+ const span=document.createElement('span');div.append(span);$('#code').append(div);
+ const tokens=source.match(/\/\/.*|"[^"]*"|\w+|[^\w]/g)||[];
+ let n=0;
+ const parts=tokens.map(word=>{
+  const el=document.createElement('b');el.style.fontWeight='400';
+  el.className=word.startsWith('//')?'comment':word.startsWith('"')?'str':/^(const|new|let|for)$/.test(word)?'kw':/^\d/.test(word)?'num':word==='Rose'?'obj':source.includes(word+'(')&&word.length>1?'fn':'';
+  span.append(el);n+=word.length;return {el,word,offset:n-word.length}
+ });
+ return {start,finish,source,div,parts,last:-1}
+});
+const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>x*x*(3-2*x);
+let active=-1;
+function type(t){
+ let current=0;
+ rows.forEach(({start,finish,source,div,parts,last},i)=>{
+  const count=Math.floor(source.length*clamp((t-start)/(finish-start)));
+  if(t>=start)current=i;
+  if(count===last)return;
+  rows[i].last=count;
+  parts.forEach(({el,word,offset})=>el.textContent=word.slice(0,Math.max(0,count-offset)));
+ });
+ if(current===active)return;
+ rows.forEach(({div},i)=>div.classList.toggle('active',i===current));
+ active=current;
+ const code=$('#code'),h=parseFloat(getComputedStyle(code).lineHeight);
+ const visible=Math.round((code.clientHeight-2*parseFloat(getComputedStyle(code).paddingTop))/h);
+ rows.forEach(({div},i)=>div.style.display=i<=current-visible?'none':'flex');
+}
+const slider=$('input'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+const speed=Math.max(.05,settings.speed),time=s=>Math.floor(s/speed/60)+':'+String(Math.floor(s/speed)%60).padStart(2,'0');
+$('#end').textContent=time(18);
+let t=0,playing=false,origin,frame;
+function draw(value){
+ t=value;type(t);
+ for(const item of strokes){
+  const {path,start,duration,opacity,fill}=item;
+  const p=clamp((t-start)/duration);
+  if(p===item.last)continue;
+  item.last=p;
+  path.style.opacity=opacity*(fill?Math.min(1,p*8):p);
+  if(fill)path.style.strokeDashoffset=1-p;
+  if(fill&&fill!=='none')path.style.fillOpacity=ease(p);
+ }
+ const glow=ease(clamp((t-14.5)/1.6));
+ $('#aura').style.opacity=.38*clamp((t-6)/4)+.62*glow;
+ $('#shine').style.opacity=.34+.53*glow;
+ $('#dust').style.opacity=clamp((t-1)/6);
+ const q=ease(clamp((t-15.7)/1.2)),p=ease(clamp((t-16.7)/1.25));
+ $('#quote').style.opacity=q;$('#personal').style.opacity=p;
+ if(q&&!$('#quote').textContent)$('#quote').textContent=settings.message;
+ if(p&&!$('#note').textContent){
+  $('#who').textContent=settings.recipient?'For '+settings.recipient+(settings.note?' — ':''):'';
+  $('#note').textContent=settings.note;
+ }
+ slider.value=t*1000;slider.style.setProperty('--value',t/18*100+'%');
+ $('#now').textContent=time(t);
+ slider.setAttribute('aria-valuetext',time(t)+' of '+time(18));
+}
+function play(state){
+ cancelAnimationFrame(frame);playing=state;
+ $('#icon').setAttribute('d',state?'M3 2h3v12H3zM10 2h3v12h-3z':'M4 1L15 8L4 15Z');
+ $('#toggle').setAttribute('aria-label',state?'Pause':'Play');
+ if(!state)return;
+ if(t>=18)draw(0);
+ origin=performance.now()-t*1000/speed;
+ function tick(now){
+  draw(Math.min(18,Math.max(0,(now-origin)*speed/1000)));
+  if(t>=18)play(false);else frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+}
+$('#toggle').onclick=()=>play(!playing);
+$('#restart').onclick=()=>{draw(0);play(true)};
+slider.oninput=()=>{play(false);draw(+slider.value/1000)};
+window.onresize=()=>{active=-1;type(t)};
+function init(){draw(motion.matches?18:0);play(!motion.matches)}
+motion.addEventListener('change',init);init();
+</script>
+</body>
+</html>
